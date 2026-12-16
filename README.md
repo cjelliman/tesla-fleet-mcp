@@ -28,7 +28,7 @@ openssl rand -hex 32
 
 Populate your Tesla Fleet API credentials in `.env`:
 - `TESLA_REGION`: `na` (North America / APAC), `eu` (EMEA), or `cn` (China)
-- `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET`, and `TESLA_REFRESH_TOKEN` *(recommended for automatic renewal)* — or `TESLA_ACCESS_TOKEN`
+- `TESLA_CLIENT_ID`, `TESLA_CLIENT_SECRET`, and `TESLA_REFRESH_TOKEN` *(recommended for automatic renewal — run `python3 scripts/get-tesla-token.py` to generate a refresh token interactively)* — or `TESLA_ACCESS_TOKEN`
 - `TESLA_DEFAULT_VIN` *(optional — lets you omit the VIN in tool calls if you have one Tesla)*
 
 ### 2. Deploy with Docker Compose
