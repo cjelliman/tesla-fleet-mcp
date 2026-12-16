@@ -1,0 +1,42 @@
+# Override Compose file that adds Tesla's official Vehicle Command HTTP Proxy
+# for end-to-end cryptographic command signing (required for most modern Teslas).
+#
+# Usage:
+#   1. Run ./scripts/generate-proxy-certs.sh (or place your PEM files in ./config/)
+#   2. Host config/com.tesla.3p.public-key.pem at https://<your-domain>/.well-known/appspecific/com.tesla.3p.public-key.pem
+#   3. Pair your virtual key with your vehicle
+#   4. Start both services:
+#        docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d --build
+
+services:
+  tesla-http-proxy:
+    image: tesla/vehicle-command:latest
+    container_name: tesla-http-proxy
+    restart: unless-stopped
+    environment:
+      TESLA_HTTP_PROXY_HOST: "0.0.0.0"
+      TESLA_HTTP_PROXY_PORT: "4443"
+      TESLA_HTTP_PROXY_TLS_CERT: /config/tls-cert.pem
+      TESLA_HTTP_PROXY_TLS_KEY: /config/tls-key.pem
+      TESLA_KEY_FILE: /config/fleet-private-key.pem
+      TESLA_HTTP_PROXY_TIMEOUT: "15s"
+      TESLA_VERBOSE: "${TESLA_PROXY_VERBOSE:-false}"
+    volumes:
+      - ./config:/config:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - tesla_net
+
+  tesla-mcp:
+    depends_on:
+      - tesla-http-proxy
+    environment:
+      TESLA_COMMAND_PROXY_URL: "https://tesla-http-proxy:4443"
+      TESLA_PROXY_CA_BUNDLE: "/certs/tls-cert.pem"
+    volumes:
+      - tesla_mcp_data:/data
+      - ./config/tls-cert.pem:/certs/tls-cert.pem:ro

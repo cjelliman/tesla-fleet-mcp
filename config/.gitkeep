@@ -1,0 +1,5 @@
+# Place PEM files here when using docker-compose.proxy.yml:
+#   - tls-cert.pem
+#   - tls-key.pem
+#   - fleet-private-key.pem
+# Run ./scripts/generate-proxy-certs.sh to generate them.

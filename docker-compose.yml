@@ -1,0 +1,47 @@
+services:
+  tesla-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${MCP_IMAGE:-ghcr.io/cjelliman/tesla-fleet-mcp:latest}
+    container_name: tesla-fleet-mcp
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      TESLA_TOKEN_STORE_PATH: /data/tokens.json
+    ports:
+      - "${MCP_BIND_ADDRESS:-127.0.0.1}:${MCP_PORT:-8080}:8080"
+    volumes:
+      - tesla_mcp_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - tesla_net
+
+volumes:
+  tesla_mcp_data:
+
+networks:
+  tesla_net:
+    driver: bridge
